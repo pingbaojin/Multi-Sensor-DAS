@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>das_gui</name>
+  <version>1.0.0</version>
+  <description>Qt5-based data acquisition GUI for Multi-Sensor DAS system (FOG IMU, MEMS, LiDAR, Camera, UWB)</description>
+
+  <maintainer email="user@example.com">DAS Developer</maintainer>
+  <license>Apache 2.0</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <depend>roscpp</depend>
+  <depend>rospy</depend>
+  <depend>std_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>image_transport</depend>
+  <depend>cv_bridge</depend>
+  <depend>rosbag</depend>
+  <depend>topic_tools</depend>
+  <depend>nlink_parser</depend>
+  <depend>tf</depend>
+  <depend>tf2_geometry_msgs</depend>
+  <depend>lslidar_cx_driver</depend>
+
+  <export>
+  </export>
+</package>

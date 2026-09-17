@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- ================================================================
+       Headless Rosbag Recorder
+       Alternative to the GUI's built-in recording.
+       ================================================================ -->
+  <arg name="prefix"   default="/docker_ws/data" />
+  <arg name="max_size" default="2000" />   <!-- MB, 0 = unlimited -->
+  <arg name="duration" default="30" />     <!-- minutes, 0 = unlimited -->
+
+  <node pkg="rosbag" type="record" name="rosbag_record"
+        args="/FOGimu /FOGimuRad /MEMSimu /MEMSimuRad /gnss /FOGpose /GPSpose
+              /lslidar_point_cloud /scan
+              /camera/color/image_raw /camera/depth/image_raw /camera/depth/points
+              /tf /tf_static
+              -o $(arg prefix) --split --size=$(arg max_size)
+              --lz4 --duration=$(arg duration)m"
+        output="screen">
+  </node>
+</launch>

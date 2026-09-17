@@ -1,0 +1,100 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- ================================================================
+       DAS System Launch
+       Starts all sensor drivers and the Qt GUI in unison.
+
+       Usage:
+         First source all workspaces:
+           source scripts/setup.bash
+         Then:
+         roslaunch das_gui das_system.launch
+
+       Sensors can be selectively enabled via args:
+         roslaunch das_gui das_system.launch enable_fog:=false
+       ================================================================ -->
+
+  <!-- ===== Global Parameters ===== -->
+  <arg name="enable_fog"    default="true" />
+  <arg name="enable_mems"   default="true" />
+  <arg name="enable_lidar"  default="true" />
+  <arg name="enable_camera" default="true" />
+  <arg name="enable_uwb"    default="true" />
+  <arg name="enable_gui"    default="true" />
+
+  <arg name="fog_port"  default="/dev/ttyUSB0" />
+  <arg name="mems_port" default="/dev/ttyUSB1" />
+  <arg name="lidar_ip"  default="192.168.1.200" />
+
+  <!-- ===== FOG IMU Driver ===== -->
+  <group if="$(arg enable_fog)">
+    <node pkg="imu_com" type="FOGimu_com" name="serial_Fog" output="screen">
+      <param name="port" value="$(arg fog_port)" />
+      <param name="baud" value="115200" />
+      <param name="lat0" value="45.7278" />
+      <param name="lon0" value="126.6528" />
+      <param name="alt0" value="150.0" />
+    </node>
+  </group>
+
+  <!-- ===== MEMS IMU Driver ===== -->
+  <group if="$(arg enable_mems)">
+    <node pkg="imu_com" type="HoneyWellimu_com" name="serial_mems" output="screen">
+      <param name="port" value="$(arg mems_port)" />
+      <param name="baud" value="115200" />
+    </node>
+  </group>
+
+  <!-- ===== LiDAR Driver ===== -->
+  <group if="$(arg enable_lidar)">
+    <include file="$(find lslidar_cx_driver)/launch/lslidar_cx.launch">
+      <arg name="device_ip"  value="$(arg lidar_ip)" />
+      <arg name="msop_port"  value="2368" />
+      <arg name="difop_port" value="2369" />
+      <arg name="publish_scan" value="true" />
+    </include>
+  </group>
+
+  <!-- ===== Gemini Camera Driver ===== -->
+  <!-- Assumes OrbbecSDK_ROS1 is cloned into Gemini335L/src/ -->
+  <group if="$(arg enable_camera)">
+    <include file="$(find orbbec_camera)/launch/gemini_330_series.launch">
+      <arg name="camera_name" value="camera" />
+      <arg name="enable_depth" value="true" />
+      <arg name="enable_color" value="true" />
+      <arg name="depth_width" value="640" />
+      <arg name="depth_height" value="400" />
+      <arg name="depth_fps" value="30" />
+      <arg name="color_width" value="640" />
+      <arg name="color_height" value="480" />
+      <arg name="color_fps" value="30" />
+      <arg name="enable_point_cloud" value="true" />
+      <arg name="enable_colored_point_cloud" value="true" />
+      <arg name="publish_tf" value="false" />
+    </include>
+  </group>
+
+  <!-- ===== UWB LinkTrack Driver ===== -->
+  <!-- NLinkROS/nlink_parser linktrack.launch uses /dev/ttyACM0 at 115200 by default. -->
+  <group if="$(arg enable_uwb)">
+    <include file="$(find nlink_parser)/launch/linktrack.launch" />
+  </group>
+
+  <!-- ===== Static TF Transforms ===== -->
+  <node pkg="tf" type="static_transform_publisher" name="tf_base_to_fog"
+        args="0 0 0.3 0 0 0 base_link fog 100" />
+  <node pkg="tf" type="static_transform_publisher" name="tf_base_to_mems"
+        args="0 0 0.2 0 0 0 base_link mems 100" />
+  <node pkg="tf" type="static_transform_publisher" name="tf_base_to_laser"
+        args="0.5 0 0.5 0 0 0 base_link laser_link 100" />
+  <node pkg="tf" type="static_transform_publisher" name="tf_base_to_camera"
+        args="0.3 0 0.4 0 0 0 base_link camera_link 100" />
+
+  <!-- ===== DAS GUI Node ===== -->
+  <group if="$(arg enable_gui)">
+    <node pkg="das_gui" type="das_gui_node" name="das_gui" output="screen">
+      <param name="config_file" value="$(find das_gui)/config/das_gui_config.yaml" />
+    </node>
+  </group>
+
+</launch>

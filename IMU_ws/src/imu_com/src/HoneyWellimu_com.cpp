@@ -10,9 +10,8 @@ extern "C"{     //指示编译器大括号内这部分代码按C语言（而不�
                 //https://www.cnblogs.com/xiangtingshen/p/10980055.html
 #endif
 
-// #define IMU_SERIAL   "/dev/MEMSUSB"
-#define IMU_SERIAL   "/dev/ttyUSB1"
-#define BAUD         (115200)
+// Serial port and baud configurable via ROS params
+// (defaults to /dev/ttyUSB1 if not set on param server)
 #define LEN			 32
 #define BUF_SIZE     (32)
 
@@ -35,16 +34,24 @@ int main(int argc, char** argv)
 	ros::init(argc, argv, "serial_mems");
     //声明节点句柄
 	ros::NodeHandle n;
+	ros::NodeHandle private_nh("~");
 	double gyro_Weight=pow(2,-33);
 	double acc_Weight=0.3048*pow(2,-27);
     //声明串口对象
 	serial::Serial sp;
+
+	// --- Configurable parameters (was hardcoded) ---
+	std::string serial_port;
+	int serial_baud;
+	private_nh.param<std::string>("port", serial_port, "/dev/ttyUSB1");
+	private_nh.param<int>("baud", serial_baud, 115200);
+
 	ros::Publisher imu_pub=n.advertise<sensor_msgs::Imu>("MEMSimu",6000);
 	ros::Publisher imu_rad_pub=n.advertise<sensor_msgs::Imu>("MEMSimuRad",6000);
 
     ///设置串口属性
-	sp.setPort(IMU_SERIAL);     //设置接口
-	sp.setBaudrate(BAUD);       //设置波特率
+	sp.setPort(serial_port);     //设置接口
+	sp.setBaudrate(serial_baud);       //设置波特率
     //创建并设置超时时间timeout  https://www.cnblogs.com/visionfeng/p/5614066.html
     serial::Timeout to = serial::Timeout::simpleTimeout(1);
 	sp.setTimeout(to);
@@ -64,7 +71,7 @@ int main(int argc, char** argv)
 	if(sp.isOpen())
 	{
 		//https://www.codeleading.com/article/67245272933/
-		ROS_INFO_STREAM(IMU_SERIAL << " is opened.");
+		ROS_INFO_STREAM(serial_port << " is opened.");
 	}
 	else
 	{

@@ -1,0 +1,96 @@
+# Copyright (c) 2024 author:pbj
+# ============================================================
+# DAS GUI Configuration
+# Multi-Sensor Data Acquisition System
+# ============================================================
+
+gui:
+  window_title: "Multi-Sensor DAS GUI"
+  update_rate: 30                # Hz for GUI updates
+  plot_window_seconds: 10        # scrolling time window for IMU plots
+  pointcloud_max_range: 50.0     # meters for LiDAR 2D view
+
+# ============================================================
+# Sensor-specific settings
+# ============================================================
+sensors:
+  fog_imu:
+    port: "/dev/ttyUSB0"
+    baud: 115200
+    lat0: 45.7278
+    lon0: 126.6528
+    alt0: 150.0
+    topic_gyro: "/FOGimu"
+    topic_gyro_rad: "/FOGimuRad"
+
+  mems_imu:
+    port: "/dev/ttyUSB1"
+    baud: 115200
+    topic: "/MEMSimu"
+    topic_rad: "/MEMSimuRad"
+
+  gnss:
+    topic: "/gnss"
+    topic_fog_pose: "/FOGpose"
+    topic_gps_pose: "/GPSpose"
+
+  lidar:
+    device_ip: "192.168.1.200"
+    msop_port: 2368
+    difop_port: 2369
+    topic_pointcloud: "/lslidar_point_cloud"
+    topic_scan: "/scan"
+
+  camera:
+    topic_rgb: "/camera/color/image_raw"
+    topic_depth: "/camera/depth/image_raw"
+    topic_points: "/camera/depth/points"
+
+  uwb:
+    launch_package: "nlink_parser"
+    launch_file: "linktrack.launch"
+    port: "/dev/ttyACM0"
+    baud: 115200
+    topic_tagframe0: "/nlink_linktrack_tagframe0"
+    topic_anchorframe0: "/nlink_linktrack_anchorframe0"
+    topic_nodeframe0: "/nlink_linktrack_nodeframe0"
+    topic_nodeframe1: "/nlink_linktrack_nodeframe1"
+    topic_nodeframe2: "/nlink_linktrack_nodeframe2"
+    topic_nodeframe3: "/nlink_linktrack_nodeframe3"
+    topic_nodeframe4: "/nlink_linktrack_nodeframe4"
+    topic_nodeframe5: "/nlink_linktrack_nodeframe5"
+    topic_nodeframe6: "/nlink_linktrack_nodeframe6"
+
+# ============================================================
+# Recording settings
+# ============================================================
+recording:
+  # default_directory: "/docker_ws/data"
+  default_directory: "/media/pbj/pbj/Data/alignment"
+  max_file_size_mb: 2000         # 0 = no split
+  max_duration_min: 30           # 0 = no split
+  compression: "lz4"             # none, lz4, bz2
+  topics:
+    - "/FOGimu"
+    - "/FOGimuRad"
+    - "/MEMSimu"
+    - "/MEMSimuRad"
+    - "/gnss"
+    - "/FOGpose"
+    - "/GPSpose"
+    - "/lslidar_point_cloud"
+    - "/scan"
+    - "/camera/color/image_raw"
+    - "/camera/depth/image_raw"
+    - "/camera/depth/points"
+    - "/nlink_linktrack_tagframe0"
+    - "/nlink_linktrack_anchorframe0"
+    - "/nlink_linktrack_nodeframe0"
+    - "/nlink_linktrack_nodeframe1"
+    - "/nlink_linktrack_nodeframe2"
+    - "/nlink_linktrack_nodeframe3"
+    - "/nlink_linktrack_nodeframe4"
+    - "/nlink_linktrack_nodeframe5"
+    - "/nlink_linktrack_nodeframe6"
+    - "/tf"
+    - "/tf_static"

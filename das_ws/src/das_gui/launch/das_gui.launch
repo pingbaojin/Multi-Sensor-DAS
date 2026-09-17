@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- ================================================================
+       DAS GUI-Only Launch
+       Use when sensor drivers are already running independently.
+       ================================================================ -->
+  <node pkg="das_gui" type="das_gui_node" name="das_gui" output="screen">
+    <param name="config_file" value="$(find das_gui)/config/das_gui_config.yaml" />
+  </node>
+</launch>

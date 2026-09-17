@@ -12,3 +12,19 @@
   - 多线程架构实现并行数据采集
   - ROS包格式记录，保持元数据
 """
+
+使用命令
+1.进入主目录
+```
+cd /docker_ws/ubuntu20_04/Multi-Sensor-DAS
+```
+
+2.配置项目的 ROS 运行环境
+```
+source das_ws/scripts/setup.bash
+```
+
+3.启动系统
+```
+roslaunch das_gui das_gui.launch
+```

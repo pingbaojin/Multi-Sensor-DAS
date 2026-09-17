@@ -1,0 +1,95 @@
+<!doctype html>
+  <html>
+  <head>
+    <meta charset="utf-8">
+    <title>Robot Monitor</title>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 24px; }
+      table { border-collapse: collapse; width: 100%; }
+      th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+      .OK { color: green; font-weight: bold; }
+      .WARNING { color: orange; font-weight: bold; }
+      .ERROR { color: red; font-weight: bold; }
+    </style>
+  </head>
+  <body>
+    <h2>Multi Robot Monitor</h2>
+    <div id="conn">Connecting...</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Robot</th>
+          <th>Sensor</th>
+          <th>Status</th>
+          <th>Freq</th>
+          <th>Delay ms</th>
+          <th>Topic</th>
+          <th>Time</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <script>
+      const brokerIp = "192.168.1.128";   // 改成 Broker 局域网 IP
+      const client = mqtt.connect(`ws://${brokerIp}:9001`);
+
+      const rows = document.getElementById("rows");
+      const conn = document.getElementById("conn");
+      const state = {};
+      const sensorOrder = ["fog_imu", "mems_imu", "lidar", "camera", "gnss", "uwb"];
+      const sensorNames = {
+        fog_imu: "FOG IMU",
+        mems_imu: "MEMS IMU",
+        lidar: "LiDAR",
+        camera: "Camera",
+        gnss: "GNSS",
+        uwb: "UWB",
+        imu: "IMU"
+      };
+
+      client.on("connect", () => {
+        conn.textContent = "Connected";
+        client.subscribe("robot/status/#");
+      });
+
+      client.on("error", err => {
+        conn.textContent = "MQTT error: " + err.message;
+      });
+
+      client.on("message", (topic, payload) => {
+        const data = JSON.parse(payload.toString());
+        state[data.robot_id] = data;
+        render();
+      });
+
+      function render() {
+        rows.innerHTML = "";
+
+        Object.values(state).forEach(robot => {
+          const sensors = robot.sensors || {};
+          const orderedNames = [
+            ...sensorOrder.filter(name => sensors[name]),
+            ...Object.keys(sensors).filter(name => !sensorOrder.includes(name))
+          ];
+
+          orderedNames.forEach(name => {
+            const sensor = sensors[name];
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>${robot.robot_id}</td>
+              <td>${sensorNames[name] ?? name}</td>
+              <td class="${sensor.status}">${sensor.status}</td>
+              <td>${sensor.freq ?? ""}</td>
+              <td>${sensor.delay ?? ""}</td>
+              <td>${sensor.topic ?? ""}</td>
+              <td>${sensor.last_update_time ?? robot.time ?? ""}</td>
+            `;
+            rows.appendChild(tr);
+          });
+        });
+      }
+    </script>
+  </body>
+  </html>

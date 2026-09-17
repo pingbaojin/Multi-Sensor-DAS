@@ -1,0 +1,19 @@
+<launch>
+  <arg name="robot_id" default="robot01"/>
+  <arg name="mode" default="remote"/>
+  <arg name="config" default="$(find multi_robot_monitor)/config/monitor.yaml"/>
+
+  <rosparam command="load" file="$(arg config)"/>
+  <param name="/robot_id" value="$(arg robot_id)"/>
+  <param name="/mode" value="$(arg mode)"/>
+
+  <node pkg="multi_robot_monitor"
+        type="monitor_node.py"
+        name="monitor_node"
+        output="screen"
+        respawn="true"
+        respawn_delay="2">
+    <param name="robot_id" value="$(arg robot_id)"/>
+    <param name="mode" value="$(arg mode)"/>
+  </node>
+</launch>

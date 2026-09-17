@@ -16,9 +16,8 @@ extern "C"{     //指示编译器大括号内这部分代码按C语言（而不�
                 //https://www.cnblogs.com/xiangtingshen/p/10980055.html
 #endif
 
-// #define IMU_SERIAL   "/dev/FOGUSB"
-#define IMU_SERIAL   "/dev/ttyUSB0"
-#define BAUD         (115200)
+// Serial port and baud configurable via ROS params
+// (defaults to /dev/ttyUSB0 if not set on param server)
 #define LEN			 88
 #define BUF_SIZE     (88)
 
@@ -91,10 +90,21 @@ int main(int argc, char** argv)
 	ros::init(argc, argv, "serial_Fog");
     //声明节点句柄
 	ros::NodeHandle n;
+	ros::NodeHandle private_nh("~");
 	// double gyro_Weight=pow(2,-33);
 	// double acc_Weight=0.3048*pow(2,-27);
     //声明串口对象
 	serial::Serial sp;
+
+	// --- Configurable parameters (was hardcoded) ---
+	std::string serial_port;
+	int serial_baud;
+	private_nh.param<std::string>("port", serial_port, "/dev/ttyUSB0");
+	private_nh.param<int>("baud", serial_baud, 115200);
+	private_nh.param<double>("lat0", Lat0, 45.7278);
+	private_nh.param<double>("lon0", Lon0, 126.6528);
+	private_nh.param<double>("alt0", Alt0, 150.0);
+
 	ros::Publisher imu_pub=n.advertise<sensor_msgs::Imu>("FOGimu",6000);
 	ros::Publisher imu_rad_pub=n.advertise<sensor_msgs::Imu>("FOGimuRad",6000);
 	ros::Publisher gnss_pub=n.advertise<sensor_msgs::NavSatFix>("gnss",6000);
@@ -102,8 +112,8 @@ int main(int argc, char** argv)
 	ros::Publisher GPSpose_pub=n.advertise<geometry_msgs::Point>("GPSpose",6000);
 
     ///设置串口属性
-	sp.setPort(IMU_SERIAL);     //设置接口
-	sp.setBaudrate(BAUD);       //设置波特率
+	sp.setPort(serial_port);     //设置接口
+	sp.setBaudrate(serial_baud);       //设置波特率
     //创建并设置超时时间timeout  https://www.cnblogs.com/visionfeng/p/5614066.html
     serial::Timeout to = serial::Timeout::simpleTimeout(1000);
 	sp.setTimeout(to);
@@ -123,7 +133,7 @@ int main(int argc, char** argv)
 	if(sp.isOpen())
 	{
 		//https://www.codeleading.com/article/67245272933/
-		ROS_INFO_STREAM(IMU_SERIAL << " is opened.");
+		ROS_INFO_STREAM(serial_port << " is opened.");
 	}
 	else
 	{

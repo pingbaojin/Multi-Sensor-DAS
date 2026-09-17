@@ -1,0 +1,43 @@
+# ROS / catkin generated files
+**/build/
+**/devel/
+**/install/
+**/log/
+**/.catkin_workspace
+**/src/CMakeLists.txt
+
+# Local tooling and caches
+.agents/
+.codex/
+.cache/
+.vscode/
+__pycache__/
+*.py[cod]
+
+# Build artifacts
+*.o
+*.a
+*.so
+*.so.*
+*.d
+*.cmake.user
+
+# Large generated data / archives
+*.bag
+*.db3
+*.mcap
+*.pcd
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+
+# Large vendor assets kept out of GitHub.
+# Remove these rules if you need a fully self-contained camera driver checkout.
+Gemini335L/src/orbbec_camera/SDK/
+Gemini335L/src/orbbec_camera/meshes/
+
+Gemini335L/src/orbbec_camera/
+leishen_ws/src/lslidar_cx_driver
+# NLinkROS/

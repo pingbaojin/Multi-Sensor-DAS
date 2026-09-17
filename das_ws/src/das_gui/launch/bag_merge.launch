@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Offline ROS1 bag merge tool; no ROS master or sensor drivers required. -->
+  <node pkg="das_gui" type="bag_merge_gui" name="bag_merge_gui"
+        output="screen" required="true" />
+</launch>

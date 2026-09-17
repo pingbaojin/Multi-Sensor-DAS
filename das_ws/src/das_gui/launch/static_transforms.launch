@@ -1,0 +1,15 @@
+<!--
+  Copyright (c) 2024 author:pbj
+  Static TF transforms between base_link and each sensor frame.
+  Launched by the DAS GUI when any sensor driver starts.
+-->
+<launch>
+  <node pkg="tf" type="static_transform_publisher" name="tf_base_to_fog"
+        args="0 0 0.3 0 0 0 base_link fog 100" />
+  <node pkg="tf" type="static_transform_publisher" name="tf_base_to_mems"
+        args="0 0 0.2 0 0 0 base_link mems 100" />
+  <node pkg="tf" type="static_transform_publisher" name="tf_base_to_laser"
+        args="0.5 0 0.5 0 0 0 base_link laser_link 100" />
+  <node pkg="tf" type="static_transform_publisher" name="tf_base_to_camera"
+        args="0.3 0 0.4 0 0 0 base_link camera_link 100" />
+</launch>
